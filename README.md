@@ -4,35 +4,35 @@ Browse, review and merge GitLab merge requests and issues from Neovim, using [Sn
 
 It works like Snacks' built-in GitHub (`gh`) integration, but for GitLab, both gitlab.com and self-hosted instances. Every request goes through the [`glab`](https://gitlab.com/gitlab-org/cli) CLI using your existing `glab` login. There are no tokens to configure.
 
+![Merge request picker](screenshots/picker.png)
+
 ## Features
 
-- **Merge request and issue pickers** with server-side search, a markdown preview, pipeline status, coloured labels and update time.
-- **MR and issue buffers** (`gitlab://…`) with the description, branches, pipeline, approvals, reviewers, and every comment grouped into threads.
-- **Diff view** for merge requests:
-  - one entry per changed file, with a syntax-highlighted preview
-  - review comments shown inline under the line they belong to, including comments made on an earlier version of the MR whose line has only moved
-  - comments whose code has changed since are collected under **Outdated comments**, with the original code they were left on
-  - comment on a line or a selection of lines, suggest a change, reply to a thread, and resolve or unresolve it
-- **Thread actions** in MR buffers: put the cursor on a comment to reply to it, or resolve/unresolve it.
-- **Actions menu** (`<cr>`) everywhere:
+- Pickers for merge requests and issues, with search on the server, a markdown preview, pipeline status and labels.
+- `gitlab://` buffers with the description, pipeline, approvals and every comment grouped into threads.
+- A diff view for merge requests with review comments inline under their line. Comments whose code has changed since are listed under **Outdated comments** with the code they were left on.
+- Comment on a line or a selection, suggest a change, reply to a thread, resolve it.
+- An actions menu on `<cr>` everywhere:
 
 | Action | MR | Issue |
 | --- | :-: | :-: |
-| Open in buffer / browser, copy URL | ✓ | ✓ |
-| Comment, reply to a thread, edit title and description, edit labels | ✓ | ✓ |
-| Close / reopen | ✓ | ✓ |
-| View diff, comment on diff lines, suggest changes | ✓ | |
-| Resolve / unresolve threads | ✓ | |
-| Check out the source branch | ✓ | |
-| Approve / revoke approval | ✓ | |
-| Merge, or merge when the pipeline succeeds | ✓ | |
-| Mark as draft / ready | ✓ | |
+| Open in buffer / browser, copy URL | x | x |
+| Comment, reply to a thread, edit title and description, edit labels | x | x |
+| Close / reopen | x | x |
+| View diff, comment on diff lines, suggest changes | x | |
+| Resolve / unresolve threads | x | |
+| Check out the source branch | x | |
+| Approve / revoke approval | x | |
+| Merge, or merge when the pipeline succeeds | x | |
+| Mark as draft / ready | x | |
 
-Comments open in a small markdown window: write your text, then press `<c-s>` (Ctrl+S) to send it, or `q` (in normal mode) to cancel.
+![Actions menu](screenshots/actions.png)
+
+Comments open in a small markdown window. `<c-s>` sends, `q` in normal mode cancels.
 
 ## Requirements
 
-- Neovim ≥ 0.10
+- Neovim 0.10 or newer
 - [snacks.nvim](https://github.com/folke/snacks.nvim) with the picker enabled (LazyVim has it by default)
 - [`glab`](https://gitlab.com/gitlab-org/cli), logged in. Check with `glab auth status`. For a self-hosted GitLab, log in with `glab auth login --hostname <your GitLab host>`.
 
@@ -48,6 +48,7 @@ Save this as `lua/plugins/gitlab.lua` in your Neovim config:
 return {
   {
     "bassepeder/snacks-gitlab.nvim",
+    version = "*", -- latest release; remove to follow the main branch
     dependencies = { "folke/snacks.nvim" },
     cmd = "GitLab",
     keys = {
@@ -89,10 +90,7 @@ require("snacks-gitlab").setup()
 
 ## Usage
 
-1. Press `<leader>gp` (or run `:GitLab mr`) to list open merge requests.
-2. Type to search. The search runs on GitLab, so it matches titles and descriptions.
-3. Press `<cr>` on an MR for the actions menu. Pick **View diff** to review it, or **Open in buffer** to read the discussion.
-4. In the diff preview, move to a line and press `a` to comment on it, or `s` to suggest a change. To comment on several lines, select them first with `V`. Lines with comments show the thread right underneath.
+`<leader>gp` or `:GitLab mr` lists open merge requests. The search runs on GitLab, so it matches titles and descriptions. `<cr>` on an entry opens the actions menu.
 
 ### Commands
 
@@ -121,8 +119,6 @@ These can be passed as `key=value` to `:GitLab`, or as a table to `mr()` / `issu
 
 ## Keys
 
-> **Key notation:** `<cr>` is Enter, `<c-s>` is Ctrl+S, `<a-b>` is Alt+B (Option+B on macOS), and `<leader>` is your leader key (Space in LazyVim). Single letters like `a` are pressed in normal mode.
-
 ### In the MR / issue picker
 
 | Key | Action |
@@ -137,6 +133,8 @@ These can be passed as `key=value` to `:GitLab`, or as a table to `mr()` / `issu
 
 ### In an MR / issue buffer
 
+![Merge request buffer](screenshots/buffer.png)
+
 | Key | Action |
 | --- | --- |
 | `<cr>` | actions menu (includes reply/resolve when the cursor is on a comment) |
@@ -150,6 +148,8 @@ These can be passed as `key=value` to `:GitLab`, or as a table to `mr()` / `issu
 
 ### In the diff view (preview window)
 
+![Merge request diff with an inline review thread](screenshots/diff.png)
+
 Move into the preview with your usual Snacks key (`<a-w>` cycles windows by default), then:
 
 | Key | Action |
@@ -158,7 +158,7 @@ Move into the preview with your usual Snacks key (`<a-w>` cycles windows by defa
 | `s` | suggest a change to the line or selected lines. The comment window opens with GitLab's suggestion block, pre-filled with the current code |
 | `r` | reply to the thread on this line |
 | `x` | resolve / unresolve the thread on this line |
-| `<cr>` | MR actions menu (approve, merge, …) |
+| `<cr>` | MR actions menu (approve, merge, ...) |
 
 To select several lines, press `V` (visual line mode), move down with `j`, then press `a` or `s`. A selection has to be one continuous block of the diff. Suggestions only cover added or unchanged lines, since removed lines no longer exist in the new version.
 
